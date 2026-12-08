@@ -701,6 +701,7 @@
 <div class="sel-popup" id="selPopup">
   <button class="tool-btn" data-act="sel-link">&#128279; Link to text</button>
   <button class="tool-btn" data-act="sel-image">&#128247; Make image</button>
+  <button class="tool-btn" data-act="sel-copyimage">&#128203; Copy image</button>
 </div>
 
 <!-- Toast -->
@@ -714,6 +715,7 @@
   <div class="sf-actions" id="sfActions">
     <button class="tool-btn" data-act="link">&#128279; Copy link</button>
     <button class="tool-btn" data-act="image">&#128247; Save image</button>
+    <button class="tool-btn" data-act="copyimage">&#128203; Copy image</button>
     <button class="tool-btn" data-act="linkedin">in Share</button>
     <button class="tool-btn" data-act="bluesky">&#9729; Bluesky</button>
     <button class="tool-btn" data-act="x">&#120143; Post</button>
@@ -885,7 +887,7 @@
      ══════════════════════════════════════════════════════════ */
   const stage = document.getElementById('cardStage');
 
-  async function makeCardImage({ quote, title, date, filenameHint }) {
+  async function makeCardImage({ quote, title, date, filenameHint, copy }) {
     if (!window.htmlToImage) { toast('Image library still loading — try again in a second.'); return; }
 
     const card = document.createElement('div');
@@ -899,19 +901,33 @@
       '<div class="sc-scan"></div>';
     stage.appendChild(card);
 
+    const opts = { pixelRatio: 2, backgroundColor: '#0000aa', cacheBust: true };
+
     try {
       toast('Rendering image…', 2000);
+      // Copy to clipboard where the browser allows it (Chrome/Edge). Passing a
+      // Promise<Blob> to ClipboardItem keeps the click's user-gesture alive
+      // across the async render. Falls back to a download otherwise.
+      if (copy && navigator.clipboard && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({ 'image/png': window.htmlToImage.toBlob(card, opts) })
+          ]);
+          toast('Image copied — paste it into your LinkedIn / Bluesky post.');
+          return;
+        } catch (err) {
+          console.warn('Clipboard image copy unavailable; downloading instead.', err);
+          // fall through to download
+        }
+      }
       // Render at 2x for crisp output on retina / LinkedIn
-      const dataUrl = await window.htmlToImage.toPng(card, {
-        pixelRatio: 2,
-        backgroundColor: '#0000aa',
-        cacheBust: true
-      });
+      const dataUrl = await window.htmlToImage.toPng(card, opts);
       const a = document.createElement('a');
       a.href = dataUrl;
       a.download = 'ferrytales-' + (filenameHint || 'tale') + '.png';
       document.body.appendChild(a); a.click(); a.remove();
-      toast('Image saved — attach it to your LinkedIn / Bluesky post.');
+      toast(copy ? 'Copy not supported here — image downloaded instead.'
+                 : 'Image saved — attach it to your LinkedIn / Bluesky post.');
     } catch (e) {
       console.error(e);
       toast('Sorry, could not generate the image.');
@@ -949,6 +965,9 @@
       case 'image':
         makeCardImage({ quote: postExcerpt(post), title: m.title, date: m.date, filenameHint: slug(m.title) });
         break;
+      case 'copyimage':
+        makeCardImage({ quote: postExcerpt(post), title: m.title, date: m.date, filenameHint: slug(m.title), copy: true });
+        break;
       case 'linkedin': shareLinkedIn(shareUrl); break;
       case 'bluesky':  shareBluesky(text, shareUrl); break;
       case 'x':        shareX(text, shareUrl); break;
@@ -966,13 +985,16 @@
 
   // ── "Pick text to save as image" mode (armed from the footer) ──
   let pickImageMode = false;
-  function armImagePick() {
+  let pickCopy = false;
+  function armImagePick(copy) {
     pickImageMode = true;
+    pickCopy = !!copy;
     document.body.classList.add('picking');
     toast('Highlight the text you want on the image…  (Esc to cancel)', 6000);
   }
   function cancelImagePick(silent) {
     pickImageMode = false;
+    pickCopy = false;
     document.body.classList.remove('picking');
     if (!silent) toast('Image selection cancelled.');
   }
@@ -983,7 +1005,8 @@
   // Frozen footer toolbar — acts on the current post
   document.getElementById('sfActions')?.addEventListener('click', (e) => {
     const btn = e.target.closest('.tool-btn'); if (!btn) return;
-    if (btn.dataset.act === 'image') { armImagePick(); return; }   // prompt a selection
+    if (btn.dataset.act === 'image') { armImagePick(false); return; }     // prompt a selection, then download
+    if (btn.dataset.act === 'copyimage') { armImagePick(true); return; }  // prompt a selection, then copy
     shareFor(btn.dataset.act, footerPost || posts[0]);
   });
 
@@ -1013,7 +1036,7 @@
     // If the footer's "Save image" armed a pick, turn this selection straight into a card
     if (pickImageMode) {
       const m = postMeta(postEl);
-      makeCardImage({ quote: text, title: m.title, date: m.date, filenameHint: slug(m.title) + '-quote' });
+      makeCardImage({ quote: text, title: m.title, date: m.date, filenameHint: slug(m.title) + '-quote', copy: pickCopy });
       cancelImagePick(true);
       hideSelPopup();
       try { window.getSelection().removeAllRanges(); } catch (_) {}
@@ -1043,6 +1066,8 @@
       toast((await copyText(url)) ? 'Link to the highlighted text copied.' : 'Copy failed: ' + url, 3600);
     } else if (btn.dataset.act === 'sel-image') {
       makeCardImage({ quote: currentSel.text, title: m.title, date: m.date, filenameHint: slug(m.title) + '-quote' });
+    } else if (btn.dataset.act === 'sel-copyimage') {
+      makeCardImage({ quote: currentSel.text, title: m.title, date: m.date, filenameHint: slug(m.title) + '-quote', copy: true });
     }
     hideSelPopup();
   });
