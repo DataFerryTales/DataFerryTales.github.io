@@ -643,11 +643,10 @@
         <img src="img/meaning-of-life.png" alt="A photo rendered in the blog's blue-screen style">
       </div>
       <div class="post-tools">
-        <button class="tool-btn" data-act="link">&#128279; Copy link</button>
-        <button class="tool-btn" data-act="image">&#128247; Save image</button>
-        <button class="tool-btn" data-act="linkedin">in LinkedIn</button>
-        <button class="tool-btn" data-act="bluesky">&#9729; Bluesky</button>
-        <button class="tool-btn" data-act="x">&#120143; Post</button>
+        <button class="tool-btn" data-act="link">Copy link</button>
+        <button class="tool-btn" data-act="image">Save image</button>
+        <button class="tool-btn" data-act="linkedin">LinkedIn</button>
+        <button class="tool-btn" data-act="bluesky">Bluesky</button>
       </div>
     </article>
 
@@ -662,11 +661,10 @@
         <img src="img/wildwest.png" alt="A photo rendered in the blog's blue-screen style">
       </div>
       <div class="post-tools">
-        <button class="tool-btn" data-act="link">&#128279; Copy link</button>
-        <button class="tool-btn" data-act="image">&#128247; Save image</button>
-        <button class="tool-btn" data-act="linkedin">in LinkedIn</button>
-        <button class="tool-btn" data-act="bluesky">&#9729; Bluesky</button>
-        <button class="tool-btn" data-act="x">&#120143; Post</button>
+        <button class="tool-btn" data-act="link">Copy link</button>
+        <button class="tool-btn" data-act="image">Save image</button>
+        <button class="tool-btn" data-act="linkedin">LinkedIn</button>
+        <button class="tool-btn" data-act="bluesky">Bluesky</button>
       </div>
     </article>
 
@@ -684,11 +682,10 @@
       </div>
       <!-- Share toolbar (same markup in every post; JS wires it to this article) -->
       <div class="post-tools">
-        <button class="tool-btn" data-act="link">&#128279; Copy link</button>
-        <button class="tool-btn" data-act="image">&#128247; Save image</button>
-        <button class="tool-btn" data-act="linkedin">in LinkedIn</button>
-        <button class="tool-btn" data-act="bluesky">&#9729; Bluesky</button>
-        <button class="tool-btn" data-act="x">&#120143; Post</button>
+        <button class="tool-btn" data-act="link">Copy link</button>
+        <button class="tool-btn" data-act="image">Save image</button>
+        <button class="tool-btn" data-act="linkedin">LinkedIn</button>
+        <button class="tool-btn" data-act="bluesky">Bluesky</button>
       </div>
     </article>
     <!-- ==== POST TEMPLATE END ==== -->
@@ -699,8 +696,8 @@
 
 <!-- Floating popup shown when text is selected -->
 <div class="sel-popup" id="selPopup">
-  <button class="tool-btn" data-act="sel-image">&#128247; Save image</button>
-  <button class="tool-btn" data-act="sel-copyimage">&#128203; Copy image</button>
+  <button class="tool-btn" data-act="sel-image">Save image</button>
+  <button class="tool-btn" data-act="sel-copyimage">Copy image</button>
 </div>
 
 <!-- Toast -->
@@ -712,12 +709,11 @@
 <!-- Frozen footer — centred share buttons (the % bar lives in the side meter) -->
 <footer class="share-footer" id="shareFooter">
   <div class="sf-actions" id="sfActions">
-    <button class="tool-btn" data-act="link">&#128279; Copy link</button>
-    <button class="tool-btn" data-act="image">&#128247; Save image</button>
-    <button class="tool-btn" data-act="copyimage">&#128203; Copy image</button>
-    <button class="tool-btn" data-act="linkedin">in LinkedIn</button>
-    <button class="tool-btn" data-act="bluesky">&#9729; Bluesky</button>
-    <button class="tool-btn" data-act="x">&#120143; Post</button>
+    <button class="tool-btn" data-act="link">Copy link</button>
+    <button class="tool-btn" data-act="image">Save image</button>
+    <button class="tool-btn" data-act="copyimage">Copy image</button>
+    <button class="tool-btn" data-act="linkedin">LinkedIn</button>
+    <button class="tool-btn" data-act="bluesky">Bluesky</button>
   </div>
 </footer>
 
@@ -859,9 +855,6 @@
   function shareBluesky(text, url) {
     openShare('https://bsky.app/intent/compose?text=' + encodeURIComponent(text + '\n\n' + url));
   }
-  function shareX(text, url) {
-    openShare('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url));
-  }
 
 
   /* ══════════════════════════════════════════════════════════
@@ -952,7 +945,6 @@
         break;
       case 'linkedin': shareLinkedIn(shareUrl); break;
       case 'bluesky':  shareBluesky(text, shareUrl); break;
-      case 'x':        shareX(text, shareUrl); break;
     }
   }
 
