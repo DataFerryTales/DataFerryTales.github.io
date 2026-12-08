@@ -643,11 +643,10 @@
         <img src="img/meaning-of-life.png" alt="A photo rendered in the blog's blue-screen style">
       </div>
       <div class="post-tools">
-        <button class="tool-btn" data-act="link">&#128279; Copy link</button>
-        <button class="tool-btn" data-act="image">&#128247; Save image</button>
-        <button class="tool-btn" data-act="linkedin">in Share</button>
-        <button class="tool-btn" data-act="bluesky">&#9729; Bluesky</button>
-        <button class="tool-btn" data-act="x">&#120143; Post</button>
+        <button class="tool-btn" data-act="link">Copy link</button>
+        <button class="tool-btn" data-act="image">Save image</button>
+        <button class="tool-btn" data-act="linkedin">LinkedIn</button>
+        <button class="tool-btn" data-act="bluesky">Bluesky</button>
       </div>
     </article>
 
@@ -662,11 +661,10 @@
         <img src="img/wildwest.png" alt="A photo rendered in the blog's blue-screen style">
       </div>
       <div class="post-tools">
-        <button class="tool-btn" data-act="link">&#128279; Copy link</button>
-        <button class="tool-btn" data-act="image">&#128247; Save image</button>
-        <button class="tool-btn" data-act="linkedin">in Share</button>
-        <button class="tool-btn" data-act="bluesky">&#9729; Bluesky</button>
-        <button class="tool-btn" data-act="x">&#120143; Post</button>
+        <button class="tool-btn" data-act="link">Copy link</button>
+        <button class="tool-btn" data-act="image">Save image</button>
+        <button class="tool-btn" data-act="linkedin">LinkedIn</button>
+        <button class="tool-btn" data-act="bluesky">Bluesky</button>
       </div>
     </article>
 
@@ -684,11 +682,10 @@
       </div>
       <!-- Share toolbar (same markup in every post; JS wires it to this article) -->
       <div class="post-tools">
-        <button class="tool-btn" data-act="link">&#128279; Copy link</button>
-        <button class="tool-btn" data-act="image">&#128247; Save image</button>
-        <button class="tool-btn" data-act="linkedin">in Share</button>
-        <button class="tool-btn" data-act="bluesky">&#9729; Bluesky</button>
-        <button class="tool-btn" data-act="x">&#120143; Post</button>
+        <button class="tool-btn" data-act="link">Copy link</button>
+        <button class="tool-btn" data-act="image">Save image</button>
+        <button class="tool-btn" data-act="linkedin">LinkedIn</button>
+        <button class="tool-btn" data-act="bluesky">Bluesky</button>
       </div>
     </article>
     <!-- ==== POST TEMPLATE END ==== -->
@@ -699,9 +696,8 @@
 
 <!-- Floating popup shown when text is selected -->
 <div class="sel-popup" id="selPopup">
-  <button class="tool-btn" data-act="sel-link">&#128279; Link to text</button>
-  <button class="tool-btn" data-act="sel-image">&#128247; Make image</button>
-  <button class="tool-btn" data-act="sel-copyimage">&#128203; Copy image</button>
+  <button class="tool-btn" data-act="sel-image">Save image</button>
+  <button class="tool-btn" data-act="sel-copyimage">Copy image</button>
 </div>
 
 <!-- Toast -->
@@ -713,12 +709,11 @@
 <!-- Frozen footer — centred share buttons (the % bar lives in the side meter) -->
 <footer class="share-footer" id="shareFooter">
   <div class="sf-actions" id="sfActions">
-    <button class="tool-btn" data-act="link">&#128279; Copy link</button>
-    <button class="tool-btn" data-act="image">&#128247; Save image</button>
-    <button class="tool-btn" data-act="copyimage">&#128203; Copy image</button>
-    <button class="tool-btn" data-act="linkedin">in Share</button>
-    <button class="tool-btn" data-act="bluesky">&#9729; Bluesky</button>
-    <button class="tool-btn" data-act="x">&#120143; Post</button>
+    <button class="tool-btn" data-act="link">Copy link</button>
+    <button class="tool-btn" data-act="image">Save image</button>
+    <button class="tool-btn" data-act="copyimage">Copy image</button>
+    <button class="tool-btn" data-act="linkedin">LinkedIn</button>
+    <button class="tool-btn" data-act="bluesky">Bluesky</button>
   </div>
 </footer>
 
@@ -860,27 +855,7 @@
   function shareBluesky(text, url) {
     openShare('https://bsky.app/intent/compose?text=' + encodeURIComponent(text + '\n\n' + url));
   }
-  function shareX(text, url) {
-    openShare('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url));
-  }
 
-  /* ── Text-fragment deep link: links AND auto-highlights the exact text
-        in Chromium/Edge (falls back to the post anchor elsewhere) ── */
-  function textFragmentUrl(baseUrl, selectedText) {
-    const clean = selectedText.replace(/\s+/g, ' ').trim();
-    if (!clean) return baseUrl;
-    // Keep URLs sane: for long selections, anchor on the first & last few words
-    const words = clean.split(' ');
-    let frag;
-    if (words.length > 12) {
-      const start = words.slice(0, 5).join(' ');
-      const end = words.slice(-5).join(' ');
-      frag = encodeURIComponent(start) + ',' + encodeURIComponent(end);
-    } else {
-      frag = encodeURIComponent(clean);
-    }
-    return baseUrl + '#:~:text=' + frag;
-  }
 
   /* ══════════════════════════════════════════════════════════
      3. Shareable DOS "quote card" image generator
@@ -913,7 +888,7 @@
           await navigator.clipboard.write([
             new ClipboardItem({ 'image/png': window.htmlToImage.toBlob(card, opts) })
           ]);
-          toast('Image copied — paste it into your LinkedIn / Bluesky post.');
+          toast('Image copied');
           return;
         } catch (err) {
           console.warn('Clipboard image copy unavailable; downloading instead.', err);
@@ -927,7 +902,7 @@
       a.download = 'ferrytales-' + (filenameHint || 'tale') + '.png';
       document.body.appendChild(a); a.click(); a.remove();
       toast(copy ? 'Copy not supported here — image downloaded instead.'
-                 : 'Image saved — attach it to your LinkedIn / Bluesky post.');
+                 : 'Image saved');
     } catch (e) {
       console.error(e);
       toast('Sorry, could not generate the image.');
@@ -970,7 +945,6 @@
         break;
       case 'linkedin': shareLinkedIn(shareUrl); break;
       case 'bluesky':  shareBluesky(text, shareUrl); break;
-      case 'x':        shareX(text, shareUrl); break;
     }
   }
 
@@ -1061,10 +1035,7 @@
   selPopup.addEventListener('click', async (e) => {
     const btn = e.target.closest('.tool-btn'); if (!btn || !currentSel) return;
     const m = postMeta(currentSel.post);
-    if (btn.dataset.act === 'sel-link') {
-      const url = textFragmentUrl(pageUrl(), currentSel.text) ;
-      toast((await copyText(url)) ? 'Link to the highlighted text copied.' : 'Copy failed: ' + url, 3600);
-    } else if (btn.dataset.act === 'sel-image') {
+    if (btn.dataset.act === 'sel-image') {
       makeCardImage({ quote: currentSel.text, title: m.title, date: m.date, filenameHint: slug(m.title) + '-quote' });
     } else if (btn.dataset.act === 'sel-copyimage') {
       makeCardImage({ quote: currentSel.text, title: m.title, date: m.date, filenameHint: slug(m.title) + '-quote', copy: true });
