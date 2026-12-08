@@ -699,7 +699,7 @@
 
 <!-- Floating popup shown when text is selected -->
 <div class="sel-popup" id="selPopup">
-  <button class="tool-btn" data-act="sel-image">&#128247; Make image</button>
+  <button class="tool-btn" data-act="sel-image">&#128247; Save image</button>
   <button class="tool-btn" data-act="sel-copyimage">&#128203; Copy image</button>
 </div>
 
@@ -895,7 +895,7 @@
           await navigator.clipboard.write([
             new ClipboardItem({ 'image/png': window.htmlToImage.toBlob(card, opts) })
           ]);
-          toast('Image copied — paste it into your LinkedIn / Bluesky post.');
+          toast('Image copied');
           return;
         } catch (err) {
           console.warn('Clipboard image copy unavailable; downloading instead.', err);
@@ -909,7 +909,7 @@
       a.download = 'ferrytales-' + (filenameHint || 'tale') + '.png';
       document.body.appendChild(a); a.click(); a.remove();
       toast(copy ? 'Copy not supported here — image downloaded instead.'
-                 : 'Image saved — attach it to your LinkedIn / Bluesky post.');
+                 : 'Image saved');
     } catch (e) {
       console.error(e);
       toast('Sorry, could not generate the image.');
