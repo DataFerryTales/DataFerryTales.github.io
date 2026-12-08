@@ -699,7 +699,6 @@
 
 <!-- Floating popup shown when text is selected -->
 <div class="sel-popup" id="selPopup">
-  <button class="tool-btn" data-act="sel-link">&#128279; Link to text</button>
   <button class="tool-btn" data-act="sel-image">&#128247; Make image</button>
   <button class="tool-btn" data-act="sel-copyimage">&#128203; Copy image</button>
 </div>
@@ -864,23 +863,6 @@
     openShare('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url));
   }
 
-  /* ── Text-fragment deep link: links AND auto-highlights the exact text
-        in Chromium/Edge (falls back to the post anchor elsewhere) ── */
-  function textFragmentUrl(baseUrl, selectedText) {
-    const clean = selectedText.replace(/\s+/g, ' ').trim();
-    if (!clean) return baseUrl;
-    // Keep URLs sane: for long selections, anchor on the first & last few words
-    const words = clean.split(' ');
-    let frag;
-    if (words.length > 12) {
-      const start = words.slice(0, 5).join(' ');
-      const end = words.slice(-5).join(' ');
-      frag = encodeURIComponent(start) + ',' + encodeURIComponent(end);
-    } else {
-      frag = encodeURIComponent(clean);
-    }
-    return baseUrl + '#:~:text=' + frag;
-  }
 
   /* ══════════════════════════════════════════════════════════
      3. Shareable DOS "quote card" image generator
@@ -1061,10 +1043,7 @@
   selPopup.addEventListener('click', async (e) => {
     const btn = e.target.closest('.tool-btn'); if (!btn || !currentSel) return;
     const m = postMeta(currentSel.post);
-    if (btn.dataset.act === 'sel-link') {
-      const url = textFragmentUrl(pageUrl(), currentSel.text) ;
-      toast((await copyText(url)) ? 'Link to the highlighted text copied.' : 'Copy failed: ' + url, 3600);
-    } else if (btn.dataset.act === 'sel-image') {
+    if (btn.dataset.act === 'sel-image') {
       makeCardImage({ quote: currentSel.text, title: m.title, date: m.date, filenameHint: slug(m.title) + '-quote' });
     } else if (btn.dataset.act === 'sel-copyimage') {
       makeCardImage({ quote: currentSel.text, title: m.title, date: m.date, filenameHint: slug(m.title) + '-quote', copy: true });
